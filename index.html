@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCEA Kikuyu Hospital - PKH Mileage Claim</title>
+    <!-- EmailJS Library -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.3/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --pkh-navy: #1e2761;
+            --pkh-navy-dark: #141b47;
+            --pkh-red: #c92027;
+            --pkh-red-soft: #fdf2f2;
+            --pkh-blue-soft: #eef2fb;
+            --pkh-gold: #f59e0b;
+            --bg-color: #f4f6fb;
+            --card-bg: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --input-bg: #f8fafc;
+            --border-color: #dbe2ef;
+            --shadow: 0 10px 30px rgba(30, 39, 97, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(180deg, #eef2fb 0%, #f8f9fc 250px, #f4f6fb 100%);
+            color: var(--text-dark);
+            padding: 32px 20px 60px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+
+        /* Official Hospital Banner Header */
+        .hospital-banner {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 16px 24px;
+            margin-bottom: 28px;
+            box-shadow: var(--shadow);
+            border-top: 5px solid var(--pkh-red);
+            border-bottom: 5px solid var(--pkh-navy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .hospital-banner img {
+            max-width: 100%;
+            max-height: 110px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* Fallback branding text if image isn't loaded yet */
+        .banner-fallback {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            gap: 16px;
+        }
+
+        .banner-fallback-text {
+            text-align: center;
+            flex: 1;
+        }
+
+        .banner-fallback-text h2 {
+            color: var(--pkh-navy);
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+        }
+
+        .banner-fallback-text p {
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        /* Page Header */
+        .header-tag {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: var(--pkh-red);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        h1 {
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            color: var(--pkh-navy);
+            font-size: 30px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        /* Stepper Styles */
+        .stepper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            padding: 6px 12px;
+            border-radius: 999px;
+            transition: all 0.2s;
+        }
+
+        .step-item.active {
+            color: var(--pkh-navy);
+            background-color: var(--pkh-blue-soft);
+            font-weight: 700;
+        }
+
+        .step-line {
+            flex-grow: 1;
+            height: 2px;
+            background-color: var(--border-color);
+            margin: 0 12px;
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            padding: 34px;
+            position: relative;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 34px;
+            right: 34px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--pkh-red), var(--pkh-navy));
+            border-radius: 0 0 4px 4px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 24px;
+        }
+
+        .step-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: var(--pkh-red);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .card-title {
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            color: var(--pkh-navy);
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .required-note {
+            font-size: 12px;
+            color: var(--text-muted);
+            background: var(--input-bg);
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Form Grid Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px 24px;
+            margin-bottom: 28px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--pkh-navy);
+            margin-bottom: 7px;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="number"] {
+            background-color: var(--input-bg);
+            border: 1.5px solid var(--border-color);
+            border-radius: 8px;
+            padding: 11px 14px;
+            font-size: 14px;
+            color: var(--text-dark);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+            width: 100%;
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        select {
+            background-color: var(--input-bg);
+            border: 1.5px solid var(--border-color);
+            border-radius: 8px;
+            padding: 11px 14px;
+            font-size: 14px;
+            color: var(--text-dark);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+            width: 100%;
+        }
+
+        input:focus,
+        select:focus {
+            background-color: #ffffff;
+            border-color: var(--pkh-navy);
+            box-shadow: 0 0 0 3px rgba(30, 39, 97, 0.12);
+        }
+
+        /* Journey Details Section */
+        .journey-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .journey-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--pkh-navy);
+            margin-bottom: 4px;
+            margin-top: 12px;
+        }
+
+        .journey-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .btn-add {
+            margin-top: 12px;
+            background-color: var(--pkh-blue-soft);
+            border: 1px solid #c7d2fe;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--pkh-navy);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-add:hover {
+            background-color: var(--pkh-navy);
+            color: #ffffff;
+            border-color: var(--pkh-navy);
+        }
+
+        .journey-box {
+            border: 1.5px solid var(--border-color);
+            border-left: 4px solid var(--pkh-navy);
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin-bottom: 14px;
+            background-color: #ffffff;
+            transition: box-shadow 0.2s;
+        }
+
+        .journey-box:hover {
+            box-shadow: 0 4px 12px rgba(30, 39, 97, 0.05);
+        }
+
+        .journey-box-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--pkh-navy);
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .journey-row {
+            display: grid;
+            grid-template-columns: 1.5fr 1.5fr 1fr 1fr;
+            gap: 16px;
+            align-items: end;
+        }
+
+        .amount-display {
+            padding: 10px 14px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--pkh-navy);
+            background: var(--pkh-blue-soft);
+            border-radius: 8px;
+            border: 1px solid #d0dcf8;
+        }
+
+        .btn-remove {
+            background: none;
+            border: none;
+            color: var(--pkh-red);
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .btn-remove:hover {
+            text-decoration: underline;
+        }
+
+        /* Summary Banner */
+        .rate-banner {
+            background: linear-gradient(90deg, var(--pkh-blue-soft) 0%, #e3ebfa 100%);
+            color: var(--pkh-navy);
+            border-left: 4px solid var(--pkh-red);
+            border-radius: 8px;
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            margin: 20px 0;
+        }
+
+        .rate-banner strong {
+            font-weight: 800;
+            color: var(--pkh-red);
+            font-size: 15px;
+        }
+
+        .totals-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            padding: 16px 20px;
+            background-color: var(--input-bg);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .total-block {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .total-block.right {
+            align-items: flex-end;
+        }
+
+        .total-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 2px;
+        }
+
+        .total-value {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--pkh-navy);
+        }
+
+        /* Buttons */
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 24px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--pkh-navy) 0%, var(--pkh-navy-dark) 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(30, 39, 97, 0.2);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--pkh-red) 0%, #a8181e 100%);
+            box-shadow: 0 6px 16px rgba(201, 32, 39, 0.25);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background-color: #ffffff;
+            color: var(--pkh-navy);
+            border: 1.5px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--pkh-blue-soft);
+            border-color: var(--pkh-navy);
+        }
+
+        /* Page 2 Review Styles */
+        .hidden {
+            display: none;
+        }
+
+        .review-section {
+            margin-bottom: 24px;
+        }
+
+        .review-section h3 {
+            font-size: 15px;
+            color: var(--pkh-navy);
+            border-bottom: 2px solid var(--pkh-blue-soft);
+            padding-bottom: 8px;
+            margin-bottom: 14px;
+        }
+
+        .review-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            font-size: 14px;
+        }
+
+        .review-item {
+            background: var(--input-bg);
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .review-item span {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .review-item strong {
+            color: var(--pkh-navy);
+            font-size: 14px;
+        }
+
+        .review-journey-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-top: 8px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .review-journey-table th,
+        .review-journey-table td {
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .review-journey-table th {
+            background-color: var(--pkh-navy);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .review-journey-table tr:nth-child(even) td {
+            background-color: var(--input-bg);
+        }
+
+        .signature-wrapper {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: #ffffff;
+            overflow: hidden;
+        }
+
+        #signaturePad {
+            display: block;
+            width: 100%;
+            height: 180px;
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        .signature-actions {
+            display: flex;
+            justify-content: flex-end;
+            padding: 8px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-clear-signature {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: #ffffff;
+            color: var(--pkh-navy);
+            padding: 7px 12px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .status-msg {
+            padding: 14px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .status-msg.success {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+            display: block;
+        }
+
+        .status-msg.error {
+            background-color: var(--pkh-red-soft);
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            display: block;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 640px) {
+            .form-grid, .journey-row, .review-grid {
+                grid-template-columns: 1fr;
+            }
+            .form-group.full-width {
+                grid-column: span 1;
+            }
+            .card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Hospital Branded Banner -->
+    <div class="hospital-banner">
+        <!-- Replace 'pcea-logo.png' with the path to your logo image -->
+        <img src="pcea-logo.png" alt="PCEA Kikuyu Hospital - The love of Jesus Christ through healing"
+             onerror="this.style.display='none'; document.getElementById('fallbackBanner').style.display='flex';">
+        
+        <div id="fallbackBanner" class="banner-fallback" style="display: none;">
+            <div class="banner-fallback-text">
+                <h2>PCEA KIKUYU HOSPITAL</h2>
+                <p>The love of Jesus Christ through healing</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="header-tag">ONLINE CLAIM SUBMISSION</div>
+    <h1>PKH Mileage Claim</h1>
+    <p class="subtitle">Complete the two steps below to submit your official mileage claim.</p>
+
+    <!-- Stepper -->
+    <div class="stepper">
+        <div class="step-item active" id="stepIndicator1">1 &nbsp;Claim details</div>
+        <div class="step-line"></div>
+        <div class="step-item" id="stepIndicator2">2 &nbsp;Review & submit</div>
+    </div>
+
+    <div id="statusMessage" class="status-msg"></div>
+
+    <!-- PAGE 1: CLAIM DETAILS -->
+    <div class="card" id="page1">
+        <div class="card-header">
+            <div>
+                <div class="step-label">STEP 1 OF 2</div>
+                <div class="card-title">Claim and journey details</div>
+            </div>
+            <div class="required-note">* Required</div>
+        </div>
+
+        <form id="claimForm" onsubmit="handleContinue(event)">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Name of claimant *</label>
+                    <input type="text" id="claimantName" placeholder="Full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Date of claim *</label>
+                    <input type="date" id="claimDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Description / purpose of travel *</label>
+                    <select id="purpose" required onchange="toggleOtherPurpose()">
+                        <option value="" disabled selected>Select purpose of travel</option>
+                        <option value="Full board">1. Full board</option>
+                        <option value="Executive committee">2. Executive committee</option>
+                        <option value="Finance committee">3. Finance committee</option>
+                        <option value="Audit & risk committee">4. Audit & risk committee</option>
+                        <option value="Procurement committee">5. Procurement committee</option>
+                        <option value="Human resource committee">6. Human resource committee</option>
+                        <option value="Medical advisory training & research">7. Medical advisory training & research</option>
+                        <option value="Development committee">8. Development committee</option>
+                        <option value="Other">9. Other.... Define</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="otherPurposeGroup" style="display: none;">
+                    <label>Define other purpose *</label>
+                    <input type="text" id="otherPurpose" placeholder="Enter the purpose of travel">
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Private vehicle registration *</label>
+                    <input type="text" id="vehicleReg" placeholder="e.g. KXX 123X" required>
+                </div>
+            </div>
+
+            <!-- Journey Details -->
+            <div class="journey-header">
+                <div>
+                    <div class="journey-title">Journey details</div>
+                    <div class="journey-subtitle">Enter each leg's one-way distance. Totals include the return journey.</div>
+                </div>
+                <button type="button" class="btn-add" onclick="addJourney()">+ Add journey</button>
+            </div>
+
+            <div id="journeysContainer"></div>
+
+            <div class="rate-banner">
+                <span>Approved mileage rate</span>
+                <strong>Ksh 60.35 / KM</strong>
+            </div>
+
+            <div class="totals-row">
+                <div class="total-block">
+                    <span class="total-label">Total two-way distance</span>
+                    <span class="total-value" id="totalDistance">0.00 KM</span>
+                </div>
+                <div class="total-block right">
+                    <span class="total-label">Total amount claimed</span>
+                    <span class="total-value" id="totalAmount">Ksh 0.00</span>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn-primary">
+                    Continue to review &rarr;
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- PAGE 2: REVIEW & SUBMIT -->
+    <div class="card hidden" id="page2">
+        <div class="card-header">
+            <div>
+                <div class="step-label">STEP 2 OF 2</div>
+                <div class="card-title">Review and confirm submission</div>
+            </div>
+            <div class="required-note">Please verify all details</div>
+        </div>
+
+        <div class="review-section">
+            <h3>Claimant Information</h3>
+            <div class="review-grid">
+                <div class="review-item">
+                    <span>Name of claimant</span>
+                    <strong id="revName"></strong>
+                </div>
+                <div class="review-item">
+                    <span>Date of claim</span>
+                    <strong id="revDate"></strong>
+                </div>
+                <div class="review-item">
+                    <span>Description / purpose of travel</span>
+                    <strong id="revPurpose"></strong>
+                </div>
+
+                <div class="review-item">
+                    <span>Private vehicle registration</span>
+                    <strong id="revVehicle"></strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="review-section">
+            <h3>Journey Breakdown</h3>
+            <table class="review-journey-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>One-way distance (KM)</th>
+                        <th>Amount (Ksh)</th>
+                    </tr>
+                </thead>
+                <tbody id="reviewJourneysBody"></tbody>
+            </table>
+        </div>
+
+        <div class="rate-banner">
+            <span>Approved mileage rate</span>
+            <strong>Ksh 60.35 / KM</strong>
+        </div>
+
+        <div class="totals-row">
+            <div class="total-block">
+                <span class="total-label">Total two-way distance</span>
+                <span class="total-value" id="revTotalDistance">0.00 KM</span>
+            </div>
+            <div class="total-block right">
+                <span class="total-label">Total amount claimed</span>
+                <span class="total-value" id="revTotalAmount">Ksh 0.00</span>
+            </div>
+        </div>
+
+        <div class="review-section">
+            <h3>Claimant Signature *</h3>
+            <div class="signature-wrapper">
+                <canvas id="signaturePad" aria-label="Draw your signature"></canvas>
+                <div class="signature-actions">
+                    <button type="button" class="btn-clear-signature" onclick="clearSignature()">Clear signature</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button type="button" class="btn-secondary" onclick="backToPage1()">&larr; Back to edit</button>
+            <button type="button" class="btn-primary" id="submitBtn" onclick="submitClaim()">Confirm & Submit Claim</button>
+        </div>
+    </div>
+
+    <div class="footer-note">
+        PCEA Kikuyu Hospital &bull; Official Mileage Reimbursement Portal
+    </div>
+</div>
+
+<script>
+    const MILEAGE_RATE = 60.35;
+    const RETURN_TRIP_MULTIPLIER = 2;
+    let journeyCount = 0;
+    let signatureDrawing = false;
+    let signatureDrawn = false;
+    let signatureContext = null;
+
+    document.getElementById('claimDate').valueAsDate = new Date();
+
+    document.addEventListener('DOMContentLoaded', () => {
+        addJourney();
+        initializeSignaturePad();
+    });
+
+    function toggleOtherPurpose() {
+        const purposeSelect = document.getElementById('purpose');
+        const otherGroup = document.getElementById('otherPurposeGroup');
+        const otherInput = document.getElementById('otherPurpose');
+        const showOther = purposeSelect.value === 'Other';
+
+        otherGroup.style.display = showOther ? 'flex' : 'none';
+        otherInput.required = showOther;
+        if (!showOther) otherInput.value = '';
+    }
+
+    function getPurposeValue() {
+        const purposeSelect = document.getElementById('purpose');
+        if (purposeSelect.value !== 'Other') return purposeSelect.value;
+        return document.getElementById('otherPurpose').value.trim();
+    }
+
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, character => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[character]);
+    }
+
+    function initializeSignaturePad() {
+        const canvas = document.getElementById('signaturePad');
+        if (!canvas) return;
+
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const existingImage = signatureDrawn ? canvas.toDataURL('image/png') : null;
+        const scale = window.devicePixelRatio || 1;
+        canvas.width = Math.round(rect.width * scale);
+        canvas.height = Math.round(rect.height * scale);
+
+        signatureContext = canvas.getContext('2d');
+        signatureContext.setTransform(scale, 0, 0, scale, 0, 0);
+        signatureContext.lineWidth = 2;
+        signatureContext.lineCap = 'round';
+        signatureContext.lineJoin = 'round';
+        signatureContext.strokeStyle = '#111827';
+
+        if (existingImage) {
+            const image = new Image();
+            image.onload = () => signatureContext.drawImage(image, 0, 0, rect.width, rect.height);
+            image.src = existingImage;
+        }
+
+        canvas.onpointerdown = (event) => {
+            signatureDrawing = true;
+            signatureDrawn = true;
+            canvas.setPointerCapture(event.pointerId);
+            const point = getCanvasPoint(canvas, event);
+            signatureContext.beginPath();
+            signatureContext.moveTo(point.x, point.y);
+        };
+
+        canvas.onpointermove = (event) => {
+            if (!signatureDrawing) return;
+            const point = getCanvasPoint(canvas, event);
+            signatureContext.lineTo(point.x, point.y);
+            signatureContext.stroke();
+        };
+
+        const stopDrawing = (event) => {
+            if (!signatureDrawing) return;
+            signatureDrawing = false;
+            signatureContext.closePath();
+            if (canvas.hasPointerCapture(event.pointerId)) {
+                canvas.releasePointerCapture(event.pointerId);
+            }
+        };
+
+        canvas.onpointerup = stopDrawing;
+        canvas.onpointerleave = stopDrawing;
+        canvas.onpointercancel = stopDrawing;
+    }
+
+    function getCanvasPoint(canvas, event) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+            x: event.clientX - rect.left,
+            y: event.clientY - rect.top
+        };
+    }
+
+    function clearSignature() {
+        const canvas = document.getElementById('signaturePad');
+        if (!canvas || !signatureContext) return;
+        signatureContext.clearRect(0, 0, canvas.width, canvas.height);
+        signatureDrawn = false;
+    }
+
+    function getSignatureDataUrl() {
+        const canvas = document.getElementById('signaturePad');
+        if (!canvas || !signatureDrawn) return '';
+
+        const output = document.createElement('canvas');
+        output.width = canvas.width;
+        output.height = canvas.height;
+        const context = output.getContext('2d');
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, output.width, output.height);
+        context.drawImage(canvas, 0, 0);
+        return output.toDataURL('image/png');
+    }
+
+    function addJourney() {
+        journeyCount++;
+        const container = document.getElementById('journeysContainer');
+        const box = document.createElement('div');
+        box.className = 'journey-box';
+        box.id = `journey-${journeyCount}`;
+
+        box.innerHTML = `
+            <div class="journey-box-title">
+                <span>Journey ${journeyCount}</span>
+                ${journeyCount > 1 ? `<button type="button" class="btn-remove" onclick="removeJourney(${journeyCount})">Remove</button>` : ''}
+            </div>
+            <div class="journey-row">
+                <div class="form-group">
+                    <label>From *</label>
+                    <input type="text" class="j-from" placeholder="Starting point" required oninput="validateJourneyInputs()">
+                </div>
+                <div class="form-group">
+                    <label>To *</label>
+                    <input type="text" class="j-to" placeholder="Destination" required oninput="validateJourneyInputs()">
+                </div>
+                <div class="form-group">
+                    <label>Distance (KM) *</label>
+                    <input type="number" class="j-dist" placeholder="0.00" min="0" step="0.01" required oninput="calculateTotals()">
+                </div>
+                <div class="form-group">
+                    <label>Amount</label>
+                    <div class="amount-display j-amt">Ksh 0.00</div>
+                </div>
+            </div>
+        `;
+
+        container.appendChild(box);
+        validateJourneyInputs();
+    }
+
+    function removeJourney(id) {
+        const el = document.getElementById(`journey-${id}`);
+        if (el) el.remove();
+        renumberJourneys();
+        calculateTotals();
+    }
+
+    function renumberJourneys() {
+        const boxes = document.querySelectorAll('.journey-box');
+        boxes.forEach((box, index) => {
+            const titleSpan = box.querySelector('.journey-box-title span');
+            titleSpan.textContent = `Journey ${index + 1}`;
+        });
+    }
+
+    function validateJourneyInputs() {
+        const boxes = document.querySelectorAll('.journey-box');
+        const lastBox = boxes[boxes.length - 1];
+        if (!lastBox) return;
+
+        const fromInput = lastBox.querySelector('.j-from');
+        const toInput = lastBox.querySelector('.j-to');
+        const distInput = lastBox.querySelector('.j-dist');
+
+        const hasStarted = fromInput.value.trim() !== '' || toInput.value.trim() !== '' || distInput.value !== '';
+        const removeBtn = lastBox.querySelector('.btn-remove');
+
+        if (hasStarted) {
+            fromInput.required = true;
+            toInput.required = true;
+            distInput.required = true;
+            if (removeBtn) removeBtn.style.display = 'inline';
+        } else {
+            fromInput.required = false;
+            toInput.required = false;
+            distInput.required = false;
+            if (removeBtn) removeBtn.style.display = 'none';
+        }
+    }
+
+    function calculateTotals() {
+        const boxes = document.querySelectorAll('.journey-box');
+        let totalDist = 0;
+
+        boxes.forEach(box => {
+            const dist = parseFloat(box.querySelector('.j-dist').value) || 0;
+            const amount = dist * MILEAGE_RATE;
+            box.querySelector('.j-amt').textContent = `Ksh ${amount.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            totalDist += dist;
+        });
+
+        const totalTwoWayDistance = totalDist * RETURN_TRIP_MULTIPLIER;
+        const totalAmt = totalTwoWayDistance * MILEAGE_RATE;
+        document.getElementById('totalDistance').textContent = `${totalTwoWayDistance.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} KM`;
+        document.getElementById('totalAmount').textContent = `Ksh ${totalAmt.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function handleContinue(event) {
+        event.preventDefault();
+        const form = document.getElementById('claimForm');
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        const statusMessage = document.getElementById('statusMessage');
+        statusMessage.className = 'status-msg';
+        statusMessage.innerHTML = '';
+
+        document.getElementById('revName').textContent = document.getElementById('claimantName').value;
+        document.getElementById('revDate').textContent = document.getElementById('claimDate').value;
+        document.getElementById('revPurpose').textContent = getPurposeValue();
+        document.getElementById('revVehicle').textContent = document.getElementById('vehicleReg').value;
+
+        const boxes = document.querySelectorAll('.journey-box');
+        const tbody = document.getElementById('reviewJourneysBody');
+        tbody.innerHTML = '';
+
+        boxes.forEach((box, idx) => {
+            const from = box.querySelector('.j-from').value;
+            const to = box.querySelector('.j-to').value;
+            const dist = parseFloat(box.querySelector('.j-dist').value) || 0;
+            if (from || to || dist > 0) {
+                const amt = dist * MILEAGE_RATE;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${idx + 1}</td>
+                    <td>${from}</td>
+                    <td>${to}</td>
+                    <td>${dist.toFixed(2)}</td>
+                    <td>Ksh ${amt.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                `;
+                tbody.appendChild(tr);
+            }
+        });
+
+        document.getElementById('revTotalDistance').textContent = document.getElementById('totalDistance').textContent;
+        document.getElementById('revTotalAmount').textContent = document.getElementById('totalAmount').textContent;
+
+        document.getElementById('page1').classList.add('hidden');
+        document.getElementById('page2').classList.remove('hidden');
+        requestAnimationFrame(initializeSignaturePad);
+        document.getElementById('stepIndicator1').classList.remove('active');
+        document.getElementById('stepIndicator2').classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToPage1() {
+        document.getElementById('page2').classList.add('hidden');
+        document.getElementById('page1').classList.remove('hidden');
+        document.getElementById('stepIndicator2').classList.remove('active');
+        document.getElementById('stepIndicator1').classList.add('active');
+        document.getElementById('statusMessage').className = 'status-msg';
+        document.getElementById('statusMessage').innerHTML = '';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetClaimFormAfterSuccess() {
+        const form = document.getElementById('claimForm');
+        form.reset();
+        document.getElementById('claimDate').valueAsDate = new Date();
+        toggleOtherPurpose();
+
+        document.getElementById('journeysContainer').innerHTML = '';
+        journeyCount = 0;
+        addJourney();
+        calculateTotals();
+        clearSignature();
+        document.getElementById('reviewJourneysBody').innerHTML = '';
+
+        document.getElementById('page2').classList.add('hidden');
+        document.getElementById('page1').classList.remove('hidden');
+        document.getElementById('stepIndicator2').classList.remove('active');
+        document.getElementById('stepIndicator1').classList.add('active');
+        document.getElementById('submitBtn').disabled = false;
+        document.getElementById('submitBtn').textContent = 'Confirm & Submit Claim';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // EmailJS Configuration
+    const EMAILJS_PUBLIC_KEY = "Yr7qxIzPX8rt6EWS6";
+    const EMAILJS_SERVICE_ID = "service_kb11lsm";
+    const EMAILJS_TEMPLATE_ID = "template_aqg1k42";
+    const RECIPIENT_EMAIL = "kikuyu@pceakikuyuhospital.org";
+    
+
+    async function createClaimPdf(signatureImage) {
+        if (typeof html2pdf !== 'function') {
+            throw new Error('The PDF generation library did not load.');
+        }
+
+        const reviewPage = document.getElementById('page2');
+        const pdfContent = reviewPage.cloneNode(true);
+        pdfContent.classList.remove('hidden');
+
+        const statusMessage = pdfContent.querySelector('#statusMessage');
+        if (statusMessage) statusMessage.remove();
+
+        const actionButtons = pdfContent.querySelector('.actions');
+        if (actionButtons) actionButtons.remove();
+
+        const signatureActions = pdfContent.querySelector('.signature-actions');
+        if (signatureActions) signatureActions.remove();
+
+        const signatureCanvas = pdfContent.querySelector('#signaturePad');
+        const signatureElement = new Image();
+        signatureElement.alt = 'Claimant signature';
+        signatureElement.style.cssText = 'display:block;width:100%;height:180px;object-fit:contain;background:#fff;';
+        signatureCanvas.replaceWith(signatureElement);
+        const signatureReady = new Promise((resolve, reject) => {
+            signatureElement.onload = resolve;
+            signatureElement.onerror = () => reject(new Error('Could not load the claim signature for the PDF.'));
+        });
+        signatureElement.src = signatureImage;
+
+        pdfContent.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
+        pdfContent.style.position = 'fixed';
+        pdfContent.style.left = '-10000px';
+        pdfContent.style.top = '0';
+        pdfContent.style.width = `${reviewPage.getBoundingClientRect().width}px`;
+        pdfContent.style.maxWidth = 'none';
+        pdfContent.style.backgroundColor = '#ffffff';
+        document.body.appendChild(pdfContent);
+
+        try {
+            await signatureReady;
+            await new Promise(resolve => requestAnimationFrame(resolve));
+
+            return await html2pdf()
+                .set({
+                    margin: 10,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                    pagebreak: { mode: ['css', 'legacy'] }
+                })
+                .from(pdfContent)
+                .outputPdf('datauristring');
+        } finally {
+            pdfContent.remove();
+        }
+    }
+
+    async function submitClaim() {
+        const submitBtn = document.getElementById('submitBtn');
+        const statusMsg = document.getElementById('statusMessage');
+
+        if (!signatureDrawn) {
+            statusMsg.className = 'status-msg error';
+            statusMsg.innerHTML = '<strong>Signature required:</strong> Please draw your signature before submitting.';
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending claim...';
+
+        let journeySummary = '';
+        let journeyRowsHtml = '';
+        const boxes = document.querySelectorAll('.journey-box');
+        let count = 1;
+        boxes.forEach(box => {
+            const from = box.querySelector('.j-from').value;
+            const to = box.querySelector('.j-to').value;
+            const dist = parseFloat(box.querySelector('.j-dist').value) || 0;
+            if (from || to || dist > 0) {
+                const amt = (dist * MILEAGE_RATE).toFixed(2);
+                journeySummary += `Leg ${count}: ${from} -> ${to} | ${dist.toFixed(2)} KM | Ksh ${amt}\n`;
+                journeyRowsHtml += `
+                    <tr>
+                        <td style="padding:10px;border-bottom:1px solid #e5e7eb;">${count}</td>
+                        <td style="padding:10px;border-bottom:1px solid #e5e7eb;">${escapeHtml(from)}</td>
+                        <td style="padding:10px;border-bottom:1px solid #e5e7eb;">${escapeHtml(to)}</td>
+                        <td style="padding:10px;border-bottom:1px solid #e5e7eb;text-align:right;">${dist.toFixed(2)}</td>
+                        <td style="padding:10px;border-bottom:1px solid #e5e7eb;text-align:right;">Ksh ${Number(amt).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    </tr>`;
+                count++;
+            }
+        });
+
+        const claimantName = document.getElementById('claimantName').value;
+        const claimDate = document.getElementById('claimDate').value;
+        const purpose = getPurposeValue();
+        const vehicleReg = document.getElementById('vehicleReg').value;
+        const totalDistance = document.getElementById('totalDistance').textContent;
+        const totalAmount = document.getElementById('totalAmount').textContent;
+        const signatureImage = getSignatureDataUrl();
+
+        const emailHtml = `
+            <div style="margin:0 auto;max-width:680px;background:#ffffff;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#1f2937;">
+                <div style="background:#1e2761;padding:22px 26px;color:#ffffff;">
+                    <div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:.85;">PCEA Kikuyu Hospital</div>
+                    <h1 style="font-size:22px;line-height:1.3;margin:8px 0 0;">Mileage Claim Submission</h1>
+                </div>
+                <div style="padding:24px 26px;">
+                    <p style="margin:0 0 8px;color:#4b5563;">A mileage claim has been submitted for review. Claim details are below.</p>
+                    <p style="margin:0 0 20px;color:#6b7280;font-size:12px;">Journey distances and amounts are shown one-way; the displayed total distance and claim amount include the return journey.</p>
+                    <h2 style="font-size:16px;color:#1e2761;border-bottom:1px solid #e5e7eb;padding-bottom:8px;margin:0 0 12px;">Claimant information</h2>
+                    <table role="presentation" style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:24px;">
+                        <tr><td style="padding:7px 0;color:#6b7280;width:180px;">Claimant</td><td style="padding:7px 0;font-weight:600;">${escapeHtml(claimantName)}</td></tr>
+                        <tr><td style="padding:7px 0;color:#6b7280;">Date</td><td style="padding:7px 0;">${escapeHtml(claimDate)}</td></tr>
+                        <tr><td style="padding:7px 0;color:#6b7280;">Purpose of travel</td><td style="padding:7px 0;">${escapeHtml(purpose)}</td></tr>
+                        <tr><td style="padding:7px 0;color:#6b7280;">Vehicle registration</td><td style="padding:7px 0;">${escapeHtml(vehicleReg)}</td></tr>
+                    </table>
+                    <h2 style="font-size:16px;color:#1e2761;border-bottom:1px solid #e5e7eb;padding-bottom:8px;margin:0 0 12px;">Journey breakdown</h2>
+                    <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px;">
+                        <thead>
+                            <tr style="background:#f3f4f6;">
+                                <th style="padding:10px;text-align:left;">#</th>
+                                <th style="padding:10px;text-align:left;">From</th>
+                                <th style="padding:10px;text-align:left;">To</th>
+                                <th style="padding:10px;text-align:right;">One-way distance</th>
+                                <th style="padding:10px;text-align:right;">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>${journeyRowsHtml || '<tr><td colspan="5" style="padding:12px;color:#6b7280;text-align:center;">No journey entries provided.</td></tr>'}</tbody>
+                    </table>
+                    <table role="presentation" style="width:100%;border-collapse:collapse;background:#f8fafc;border-radius:8px;font-size:14px;">
+                        <tr><td style="padding:12px 14px;color:#4b5563;">Total two-way distance</td><td style="padding:12px 14px;text-align:right;font-weight:600;">${escapeHtml(totalDistance)}</td></tr>
+                        <tr><td style="padding:12px 14px;color:#4b5563;">Total amount claimed</td><td style="padding:12px 14px;text-align:right;font-size:17px;font-weight:700;color:#1e2761;">${escapeHtml(totalAmount)}</td></tr>
+                    </table>
+                    <h2 style="font-size:16px;color:#1e2761;border-bottom:1px solid #e5e7eb;padding-bottom:8px;margin:24px 0 12px;">Claimant signature</h2>
+                    <div style="border:1px solid #e5e7eb;border-radius:6px;padding:10px;display:inline-block;background:#ffffff;">
+                        <img src="cid:signature_image" alt="Claimant signature" style="display:block;max-width:100%;width:420px;height:auto;">
+                    </div>
+                </div>
+                <div style="padding:14px 26px;background:#f3f4f6;color:#6b7280;font-size:12px;">This message was generated by the PCEA Kikuyu Hospital Mileage Claim Portal.</div>
+            </div>`;
+
+        const claimMessage = [
+            'PCEA KIKUYU HOSPITAL',
+            'MILEAGE CLAIM SUBMISSION',
+            '========================================',
+            `Claimant: ${claimantName}`,
+            `Date: ${claimDate}`,
+            `Purpose: ${purpose}`,
+            `Vehicle registration: ${vehicleReg}`,
+            '',
+            'JOURNEY BREAKDOWN',
+            '----------------------------------------',
+            journeySummary.trim() || 'No journey details provided.',
+            '',
+            `TOTAL TWO-WAY DISTANCE: ${totalDistance}`,
+            `TOTAL AMOUNT CLAIMED: ${totalAmount}`,
+            '',
+            'Claimant signature: attached',
+            'Journey distances and amounts are shown one-way; total distance and claim amount include the return journey (2x).'
+        ].join('\n');
+
+        const templateParams = {
+            to_email: RECIPIENT_EMAIL,
+            subject: `Mileage Claim - ${claimantName}`,
+            from_name: claimantName,
+            name: claimantName,
+            claimant_name: claimantName,
+            claim_date: claimDate,
+            purpose: purpose,
+            vehicle_reg: vehicleReg,
+            journeys: journeySummary,
+            total_distance: totalDistance,
+            total_amount: totalAmount,
+            signature: signatureImage ? 'Signed' : '',
+            signature_image: signatureImage,
+            message: claimMessage,
+            email_html: emailHtml
+        };
+
+        if (EMAILJS_PUBLIC_KEY === "YOUR_PUBLIC_KEY") {
+            setTimeout(() => {
+                statusMsg.className = 'status-msg success';
+                statusMsg.innerHTML = `<strong>Demo Mode:</strong> Claim data prepared successfully!<br>To send the email to <strong>${RECIPIENT_EMAIL}</strong>, configure your EmailJS keys in the script.`;
+                resetClaimFormAfterSuccess();
+            }, 800);
+            return;
+        }
+
+        emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+        try {
+            templateParams.pdf_attachment = await createClaimPdf(signatureImage);
+            await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
+            statusMsg.className = 'status-msg success';
+            statusMsg.innerHTML = `<strong>Success!</strong> Your mileage claim and PDF attachment have been emailed successfully.`;
+            resetClaimFormAfterSuccess();
+        } catch (error) {
+            console.error('Email/PDF Error:', error);
+            statusMsg.className = 'status-msg error';
+            statusMsg.innerHTML = `<strong>Error:</strong> Failed to prepare the PDF or send the claim. Please check your EmailJS configuration.`;
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Confirm & Submit Claim';
+        }
+    }
+</script>
+
+</body>
+</html>
