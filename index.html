@@ -602,6 +602,29 @@
             color: var(--text-muted);
         }
 
+        .claim-notes {
+            margin-top: 24px;
+            padding: 14px 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: #ffffff;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .claim-notes strong {
+            color: var(--pkh-navy);
+        }
+
+        .claim-notes ol {
+            margin: 8px 0 0;
+            padding-left: 24px;
+        }
+
+        .claim-notes li + li {
+            margin-top: 4px;
+        }
+
         @media (max-width: 640px) {
             .form-grid, .journey-row, .review-grid {
                 grid-template-columns: 1fr;
@@ -808,6 +831,14 @@
             <button type="button" class="btn-secondary" onclick="backToPage1()">&larr; Back to edit</button>
             <button type="button" class="btn-primary" id="submitBtn" onclick="submitClaim()">Confirm & Submit Claim</button>
         </div>
+    </div>
+
+    <div class="claim-notes">
+        <strong>Notes:</strong>
+        <ol type="i">
+            <li>The Board Token is net of PAYE.</li>
+            <li>Mileage incurred on official duty is tax-exempt. Computations will be paid as submitted, subject to approval.</li>
+        </ol>
     </div>
 
     <div class="footer-note">
