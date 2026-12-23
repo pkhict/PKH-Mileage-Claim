@@ -59,9 +59,8 @@
         }
 
         .hospital-banner img {
-            max-width: 100%;
-            max-height: 110px;
-            width: auto;
+            width: 100%;
+            height: 110px;
             object-fit: contain;
             display: block;
         }
@@ -229,6 +228,11 @@
             margin-bottom: 7px;
         }
 
+        .required-asterisk {
+            color: #dc2626;
+            font-weight: 700;
+        }
+
         input[type="text"],
         input[type="date"],
         input[type="number"] {
@@ -287,25 +291,6 @@
         .journey-subtitle {
             font-size: 12px;
             color: var(--text-muted);
-        }
-
-        .btn-add {
-            margin-top: 12px;
-            background-color: var(--pkh-blue-soft);
-            border: 1px solid #c7d2fe;
-            border-radius: 8px;
-            padding: 8px 14px;
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--pkh-navy);
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .btn-add:hover {
-            background-color: var(--pkh-navy);
-            color: #ffffff;
-            border-color: var(--pkh-navy);
         }
 
         .journey-box {
@@ -643,8 +628,7 @@
 <div class="container">
     <!-- Hospital Branded Banner -->
     <div class="hospital-banner">
-        <!-- Replace 'pcea-logo.png' with the path to your logo image -->
-        <img src="pcea-logo.png" alt="PCEA Kikuyu Hospital - The love of Jesus Christ through healing"
+        <img src="logo.png" alt="PCEA Kikuyu Hospital - The love of Jesus Christ through healing"
              onerror="this.style.display='none'; document.getElementById('fallbackBanner').style.display='flex';">
         
         <div id="fallbackBanner" class="banner-fallback" style="display: none;">
@@ -675,23 +659,23 @@
                 <div class="step-label">STEP 1 OF 2</div>
                 <div class="card-title">Claim and journey details</div>
             </div>
-            <div class="required-note">* Required</div>
+            <div class="required-note"><span class="required-asterisk">*</span> Required</div>
         </div>
 
         <form id="claimForm" onsubmit="handleContinue(event)">
             <div class="form-grid">
                 <div class="form-group">
-                    <label>Name of claimant *</label>
+                    <label>Name of claimant <span class="required-asterisk">*</span></label>
                     <input type="text" id="claimantName" placeholder="Full name" required>
                 </div>
 
                 <div class="form-group">
-                    <label>Date of claim *</label>
+                    <label>Date of claim <span class="required-asterisk">*</span></label>
                     <input type="date" id="claimDate" required>
                 </div>
 
                 <div class="form-group">
-                    <label>Description / purpose of travel *</label>
+                    <label>Description / purpose of travel <span class="required-asterisk">*</span></label>
                     <select id="purpose" required onchange="toggleOtherPurpose()">
                         <option value="" disabled selected>Select purpose of travel</option>
                         <option value="Full board">Full Board</option>
@@ -707,12 +691,12 @@
                 </div>
 
                 <div class="form-group" id="otherPurposeGroup" style="display: none;">
-                    <label>Define other purpose *</label>
+                    <label>Define other purpose <span class="required-asterisk">*</span></label>
                     <input type="text" id="otherPurpose" placeholder="Enter the purpose of travel">
                 </div>
 
                 <div class="form-group full-width">
-                    <label>Private vehicle registration *</label>
+                    <label>Private vehicle registration <span class="required-asterisk">*</span></label>
                     <input type="text" id="vehicleReg" placeholder="e.g. KXX 123X" required>
                 </div>
             </div>
@@ -723,7 +707,6 @@
                     <div class="journey-title">Journey details</div>
                     <div class="journey-subtitle">Enter each leg's one-way distance. Totals include the return journey.</div>
                 </div>
-                <button type="button" class="btn-add" onclick="addJourney()">+ Add journey</button>
             </div>
 
             <div id="journeysContainer"></div>
@@ -818,7 +801,7 @@
         </div>
 
         <div class="review-section">
-            <h3>Claimant Signature *</h3>
+            <h3>Claimant Signature <span class="required-asterisk">*</span></h3>
             <div class="signature-wrapper">
                 <canvas id="signaturePad" aria-label="Draw your signature"></canvas>
                 <div class="signature-actions">
@@ -986,15 +969,15 @@
             </div>
             <div class="journey-row">
                 <div class="form-group">
-                    <label>From *</label>
+                    <label>From <span class="required-asterisk">*</span></label>
                     <input type="text" class="j-from" placeholder="Starting point" required oninput="validateJourneyInputs()">
                 </div>
                 <div class="form-group">
-                    <label>To *</label>
+                    <label>To <span class="required-asterisk">*</span></label>
                     <input type="text" class="j-to" placeholder="Destination" required oninput="validateJourneyInputs()">
                 </div>
                 <div class="form-group">
-                    <label>Distance (KM) *</label>
+                    <label>Distance (KM) <span class="required-asterisk">*</span></label>
                     <input type="number" class="j-dist" placeholder="0.00" min="0" step="0.01" required oninput="calculateTotals()">
                 </div>
                 <div class="form-group">
