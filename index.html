@@ -580,6 +580,61 @@
             display: block;
         }
 
+        .success-dialog {
+            width: calc(100% - 32px);
+            max-width: 440px;
+            margin: auto;
+            padding: 0;
+            border: 0;
+            border-radius: 18px;
+            color: var(--text-dark);
+            box-shadow: 0 24px 70px rgba(15, 23, 42, 0.28);
+            text-align: center;
+        }
+
+        .success-dialog::backdrop {
+            background: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(3px);
+        }
+
+        .success-dialog-content {
+            padding: 36px 32px 30px;
+        }
+
+        .success-dialog-icon {
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 18px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .success-dialog-icon svg {
+            width: 34px;
+            height: 34px;
+        }
+
+        .success-dialog h2 {
+            margin-bottom: 10px;
+            color: var(--pkh-navy);
+            font-size: 23px;
+        }
+
+        .success-dialog p {
+            margin-bottom: 24px;
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .success-dialog .btn-primary {
+            justify-content: center;
+            min-width: 140px;
+        }
+
         .footer-note {
             text-align: center;
             margin-top: 24px;
@@ -829,6 +884,19 @@
     </div>
 </div>
 
+<dialog id="successDialog" class="success-dialog" aria-labelledby="successDialogTitle" aria-describedby="successDialogMessage">
+    <div class="success-dialog-content">
+        <div class="success-dialog-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+                <path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+        </div>
+        <h2 id="successDialogTitle">Claim sent successfully</h2>
+        <p id="successDialogMessage">Your mileage claim and PDF attachment have been emailed successfully.</p>
+        <button type="button" class="btn-primary" autofocus onclick="closeSuccessNotification()">Done</button>
+    </div>
+</dialog>
+
 <script>
     const MILEAGE_RATE = 60.35;
     const RETURN_TRIP_MULTIPLIER = 2;
@@ -838,6 +906,9 @@
     let signatureContext = null;
 
     document.getElementById('claimDate').valueAsDate = new Date();
+    document.getElementById('successDialog').addEventListener('close', () => {
+        document.getElementById('claimantName').focus();
+    });
 
     document.addEventListener('DOMContentLoaded', () => {
         addJourney();
@@ -1130,6 +1201,16 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function showSuccessNotification(title, message) {
+        document.getElementById('successDialogTitle').textContent = title;
+        document.getElementById('successDialogMessage').textContent = message;
+        document.getElementById('successDialog').showModal();
+    }
+
+    function closeSuccessNotification() {
+        document.getElementById('successDialog').close();
+    }
+
     // EmailJS Configuration
     const EMAILJS_PUBLIC_KEY = "Yr7qxIzPX8rt6EWS6";
     const EMAILJS_SERVICE_ID = "service_kb11lsm";
@@ -1319,9 +1400,11 @@
 
         if (EMAILJS_PUBLIC_KEY === "YOUR_PUBLIC_KEY") {
             setTimeout(() => {
-                statusMsg.className = 'status-msg success';
-                statusMsg.innerHTML = `<strong>Demo Mode:</strong> Claim data prepared successfully!<br>To send the email to <strong>${RECIPIENT_EMAIL}</strong>, configure your EmailJS keys in the script.`;
                 resetClaimFormAfterSuccess();
+                showSuccessNotification(
+                    'Demo mode',
+                    `Claim data was prepared, but no email was sent. Configure EmailJS to send it to ${RECIPIENT_EMAIL}.`
+                );
             }, 800);
             return;
         }
@@ -1331,9 +1414,11 @@
         try {
             templateParams.pdf_attachment = await createClaimPdf(signatureImage);
             await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
-            statusMsg.className = 'status-msg success';
-            statusMsg.innerHTML = `<strong>Success!</strong> Your mileage claim and PDF attachment have been emailed successfully.`;
             resetClaimFormAfterSuccess();
+            showSuccessNotification(
+                'Claim sent successfully',
+                'Your mileage claim and PDF attachment have been emailed successfully.'
+            );
         } catch (error) {
             console.error('Email/PDF Error:', error);
             statusMsg.className = 'status-msg error';
