@@ -921,7 +921,7 @@
     </div>
 
     <div class="footer-note">
-        PCEA Kikuyu Hospital &bull; Official Mileage Reimbursement Portal
+        PCEA Kikuyu Hospital &bull; Official Sitting Allowance & Mileage Reimbursement Portal
     </div>
 </div>
 
@@ -951,6 +951,20 @@
         document.getElementById('claimantName').focus();
     });
 
+    const claimForm = document.getElementById('claimForm');
+    claimForm.addEventListener('invalid', event => {
+        const field = event.target;
+        if (!field.validity.valueMissing) return;
+        field.setCustomValidity(`Please fill out the ${getRequiredFieldName(field)}.`);
+    }, true);
+    ['input', 'change'].forEach(eventName => {
+        claimForm.addEventListener(eventName, event => {
+            if (typeof event.target.setCustomValidity === 'function') {
+                event.target.setCustomValidity('');
+            }
+        });
+    });
+
     document.addEventListener('DOMContentLoaded', () => {
         addJourney();
         initializeSignaturePad();
@@ -971,6 +985,25 @@
         const purposeSelect = document.getElementById('purpose');
         if (purposeSelect.value !== 'Other') return purposeSelect.value;
         return document.getElementById('otherPurpose').value.trim();
+    }
+
+    function getRequiredFieldName(field) {
+        const fieldNames = {
+            claimantName: 'Name of the claimant',
+            claimDate: 'date of claim',
+            purpose: 'description / purpose of travel',
+            otherPurpose: 'other purpose',
+            vehicleReg: 'private vehicle registration',
+            sittingAllowance: 'sitting allowance'
+        };
+        if (fieldNames[field.id]) return fieldNames[field.id];
+        if (field.classList.contains('j-from')) return 'starting point';
+        if (field.classList.contains('j-to')) return 'destination';
+        if (field.classList.contains('j-dist')) return 'distance (KM)';
+
+        const group = field.closest('.form-group');
+        const label = group ? group.querySelector('label') : null;
+        return label ? label.textContent.replace(/\s*\*$/, '').trim() : 'this field';
     }
 
     function escapeHtml(value) {
@@ -1076,7 +1109,7 @@
 
         box.innerHTML = `
             <div class="journey-box-title">
-                <span>Journey ${journeyCount}</span>
+                <span>Journey</span>
                 ${journeyCount > 1 ? `<button type="button" class="btn-remove" onclick="removeJourney(${journeyCount})">Remove</button>` : ''}
             </div>
             <div class="journey-row">
@@ -1112,9 +1145,9 @@
 
     function renumberJourneys() {
         const boxes = document.querySelectorAll('.journey-box');
-        boxes.forEach((box, index) => {
+        boxes.forEach(box => {
             const titleSpan = box.querySelector('.journey-box-title span');
-            titleSpan.textContent = `Journey ${index + 1}`;
+            titleSpan.textContent = 'Journey';
         });
     }
 
