@@ -402,6 +402,26 @@
             color: var(--pkh-navy);
         }
 
+        .grand-total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: -12px 0 28px;
+            padding: 16px 20px;
+            border-radius: 10px;
+            background: var(--pkh-navy);
+            color: #ffffff;
+        }
+
+        .grand-total-row .total-label,
+        .grand-total-row .total-value {
+            color: #ffffff;
+        }
+
+        .grand-total-row .total-label {
+            margin-bottom: 0;
+        }
+
         /* Buttons */
         .actions {
             display: flex;
@@ -756,6 +776,15 @@
                 </div>
             </div>
 
+            <div class="form-group" style="margin-bottom: 24px;">
+                <label for="sittingAllowance">Sitting Allowance <span class="required-asterisk">*</span></label>
+                <select id="sittingAllowance" required onchange="calculateTotals()">
+                    <option value="" disabled selected>Select sitting allowance</option>
+                    <option value="7000">KES 7,000</option>
+                    <option value="9000">KES 9,000</option>
+                </select>
+            </div>
+
             <!-- Journey Details -->
             <div class="journey-header">
                 <div>
@@ -777,9 +806,13 @@
                     <span class="total-value" id="totalDistance">0.00 KM</span>
                 </div>
                 <div class="total-block right">
-                    <span class="total-label">Total amount claimed</span>
+                    <span class="total-label">Mileage claim amount</span>
                     <span class="total-value" id="totalAmount">Ksh 0.00</span>
                 </div>
+            </div>
+            <div class="grand-total-row">
+                <span class="total-label">Grand Total</span>
+                <span class="total-value" id="grandTotal">Ksh 0.00</span>
             </div>
 
             <div class="actions">
@@ -820,6 +853,10 @@
                     <span>Private vehicle registration</span>
                     <strong id="revVehicle"></strong>
                 </div>
+                <div class="review-item">
+                    <span>Sitting Allowance</span>
+                    <strong id="revSittingAllowance"></strong>
+                </div>
             </div>
         </div>
 
@@ -850,9 +887,13 @@
                 <span class="total-value" id="revTotalDistance">0.00 KM</span>
             </div>
             <div class="total-block right">
-                <span class="total-label">Total amount claimed</span>
+                <span class="total-label">Mileage claim amount</span>
                 <span class="total-value" id="revTotalAmount">Ksh 0.00</span>
             </div>
+        </div>
+        <div class="grand-total-row">
+            <span class="total-label">Grand Total</span>
+            <span class="total-value" id="revGrandTotal">Ksh 0.00</span>
         </div>
 
         <div class="review-section">
@@ -1115,8 +1156,11 @@
 
         const totalTwoWayDistance = totalDist * RETURN_TRIP_MULTIPLIER;
         const totalAmt = totalTwoWayDistance * MILEAGE_RATE;
+        const sittingAllowance = Number(document.getElementById('sittingAllowance').value) || 0;
+        const grandTotal = totalAmt + sittingAllowance;
         document.getElementById('totalDistance').textContent = `${totalTwoWayDistance.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} KM`;
         document.getElementById('totalAmount').textContent = `Ksh ${totalAmt.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        document.getElementById('grandTotal').textContent = `Ksh ${grandTotal.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
 
     function handleContinue(event) {
@@ -1135,6 +1179,8 @@
         document.getElementById('revDate').textContent = document.getElementById('claimDate').value;
         document.getElementById('revPurpose').textContent = getPurposeValue();
         document.getElementById('revVehicle').textContent = document.getElementById('vehicleReg').value;
+        const sittingAllowance = Number(document.getElementById('sittingAllowance').value);
+        document.getElementById('revSittingAllowance').textContent = `Ksh ${sittingAllowance.toLocaleString('en-KE')}`;
 
         const boxes = document.querySelectorAll('.journey-box');
         const tbody = document.getElementById('reviewJourneysBody');
@@ -1160,6 +1206,7 @@
 
         document.getElementById('revTotalDistance').textContent = document.getElementById('totalDistance').textContent;
         document.getElementById('revTotalAmount').textContent = document.getElementById('totalAmount').textContent;
+        document.getElementById('revGrandTotal').textContent = document.getElementById('grandTotal').textContent;
 
         document.getElementById('page1').classList.add('hidden');
         document.getElementById('page2').classList.remove('hidden');
@@ -1315,8 +1362,11 @@
         const claimDate = document.getElementById('claimDate').value;
         const purpose = getPurposeValue();
         const vehicleReg = document.getElementById('vehicleReg').value;
+        const sittingAllowance = Number(document.getElementById('sittingAllowance').value);
+        const sittingAllowanceText = `Ksh ${sittingAllowance.toLocaleString('en-KE')}`;
         const totalDistance = document.getElementById('totalDistance').textContent;
         const totalAmount = document.getElementById('totalAmount').textContent;
+        const grandTotal = document.getElementById('grandTotal').textContent;
         const signatureImage = getSignatureDataUrl();
 
         const emailHtml = `
@@ -1327,7 +1377,7 @@
                 </div>
                 <div style="padding:24px 26px;">
                     <p style="margin:0 0 8px;color:#4b5563;">A mileage claim has been submitted for review. Claim details are below.</p>
-                    <p style="margin:0 0 20px;color:#6b7280;font-size:12px;">Journey distances and amounts are shown one-way; the displayed total distance and claim amount include the return journey.</p>
+                    <p style="margin:0 0 20px;color:#6b7280;font-size:12px;">Journey distances and mileage amounts are shown one-way; mileage totals include the return journey, and the grand total includes the sitting allowance.</p>
                     <h2 style="font-size:16px;color:#1e2761;border-bottom:1px solid #e5e7eb;padding-bottom:8px;margin:0 0 12px;">Claimant information</h2>
                     <table role="presentation" style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:24px;">
                         <tr><td style="padding:7px 0;color:#6b7280;width:180px;">Claimant</td><td style="padding:7px 0;font-weight:600;">${escapeHtml(claimantName)}</td></tr>
@@ -1350,7 +1400,9 @@
                     </table>
                     <table role="presentation" style="width:100%;border-collapse:collapse;background:#f8fafc;border-radius:8px;font-size:14px;">
                         <tr><td style="padding:12px 14px;color:#4b5563;">Total two-way distance</td><td style="padding:12px 14px;text-align:right;font-weight:600;">${escapeHtml(totalDistance)}</td></tr>
-                        <tr><td style="padding:12px 14px;color:#4b5563;">Total amount claimed</td><td style="padding:12px 14px;text-align:right;font-size:17px;font-weight:700;color:#1e2761;">${escapeHtml(totalAmount)}</td></tr>
+                        <tr><td style="padding:12px 14px;color:#4b5563;">Mileage claim amount</td><td style="padding:12px 14px;text-align:right;font-weight:600;">${escapeHtml(totalAmount)}</td></tr>
+                        <tr><td style="padding:12px 14px;color:#4b5563;">Sitting allowance</td><td style="padding:12px 14px;text-align:right;font-weight:600;">${escapeHtml(sittingAllowanceText)}</td></tr>
+                        <tr><td style="padding:12px 14px;color:#1e2761;font-weight:700;">Grand total</td><td style="padding:12px 14px;text-align:right;font-size:17px;font-weight:700;color:#1e2761;">${escapeHtml(grandTotal)}</td></tr>
                     </table>
                     <h2 style="font-size:16px;color:#1e2761;border-bottom:1px solid #e5e7eb;padding-bottom:8px;margin:24px 0 12px;">Claimant signature</h2>
                     <div style="border:1px solid #e5e7eb;border-radius:6px;padding:10px;display:inline-block;background:#ffffff;">
@@ -1368,16 +1420,18 @@
             `Date: ${claimDate}`,
             `Purpose: ${purpose}`,
             `Vehicle registration: ${vehicleReg}`,
+            `Sitting allowance: ${sittingAllowanceText}`,
             '',
             'JOURNEY BREAKDOWN',
             '----------------------------------------',
             journeySummary.trim() || 'No journey details provided.',
             '',
             `TOTAL TWO-WAY DISTANCE: ${totalDistance}`,
-            `TOTAL AMOUNT CLAIMED: ${totalAmount}`,
+            `MILEAGE CLAIM AMOUNT: ${totalAmount}`,
+            `GRAND TOTAL: ${grandTotal}`,
             '',
             'Claimant signature: attached',
-            'Journey distances and amounts are shown one-way; total distance and claim amount include the return journey (2x).'
+            'Journey distances and mileage amounts are shown one-way; mileage totals include the return journey (2x), and the grand total includes the sitting allowance.'
         ].join('\n');
 
         const templateParams = {
@@ -1391,7 +1445,10 @@
             vehicle_reg: vehicleReg,
             journeys: journeySummary,
             total_distance: totalDistance,
-            total_amount: totalAmount,
+            sitting_allowance: sittingAllowanceText,
+            mileage_amount: totalAmount,
+            total_amount: grandTotal,
+            grand_total: grandTotal,
             signature: signatureImage ? 'Signed' : '',
             signature_image: signatureImage,
             message: claimMessage,
