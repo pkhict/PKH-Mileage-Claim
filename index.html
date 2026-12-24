@@ -1055,7 +1055,9 @@
         canvas.onpointerdown = (event) => {
             signatureDrawing = true;
             signatureDrawn = true;
-            canvas.setPointerCapture(event.pointerId);
+            if (typeof canvas.setPointerCapture === 'function') {
+                canvas.setPointerCapture(event.pointerId);
+            }
             const point = getCanvasPoint(canvas, event);
             signatureContext.beginPath();
             signatureContext.moveTo(point.x, point.y);
@@ -1072,7 +1074,9 @@
             if (!signatureDrawing) return;
             signatureDrawing = false;
             signatureContext.closePath();
-            if (canvas.hasPointerCapture(event.pointerId)) {
+            if (typeof canvas.hasPointerCapture === 'function' &&
+                typeof canvas.releasePointerCapture === 'function' &&
+                canvas.hasPointerCapture(event.pointerId)) {
                 canvas.releasePointerCapture(event.pointerId);
             }
         };
@@ -1080,6 +1084,34 @@
         canvas.onpointerup = stopDrawing;
         canvas.onpointerleave = stopDrawing;
         canvas.onpointercancel = stopDrawing;
+
+        if (!window.PointerEvent) {
+            canvas.ontouchstart = event => {
+                event.preventDefault();
+                const touch = event.touches[0];
+                signatureDrawing = true;
+                signatureDrawn = true;
+                const point = getCanvasPoint(canvas, touch);
+                signatureContext.beginPath();
+                signatureContext.moveTo(point.x, point.y);
+            };
+            canvas.ontouchmove = event => {
+                event.preventDefault();
+                if (!signatureDrawing) return;
+                const touch = event.touches[0];
+                const point = getCanvasPoint(canvas, touch);
+                signatureContext.lineTo(point.x, point.y);
+                signatureContext.stroke();
+            };
+            canvas.ontouchend = () => {
+                signatureDrawing = false;
+                signatureContext.closePath();
+            };
+            canvas.ontouchcancel = () => {
+                signatureDrawing = false;
+                signatureContext.closePath();
+            };
+        }
     }
 
     function getCanvasPoint(canvas, event) {
@@ -1294,13 +1326,24 @@
     }
 
     function showSuccessNotification(title, message) {
+        const dialog = document.getElementById('successDialog');
         document.getElementById('successDialogTitle').textContent = title;
         document.getElementById('successDialogMessage').textContent = message;
-        document.getElementById('successDialog').showModal();
+        if (typeof dialog.showModal === 'function') {
+            dialog.showModal();
+        } else {
+            dialog.setAttribute('open', '');
+            dialog.style.position = 'fixed';
+        }
     }
 
     function closeSuccessNotification() {
-        document.getElementById('successDialog').close();
+        const dialog = document.getElementById('successDialog');
+        if (typeof dialog.close === 'function') {
+            dialog.close();
+        } else {
+            dialog.removeAttribute('open');
+        }
     }
 
     // EmailJS Configuration
@@ -1338,6 +1381,9 @@
             signatureElement.onerror = () => reject(new Error('Could not load the claim signature for the PDF.'));
         });
         signatureElement.src = signatureImage;
+        const signatureTimeout = new Promise((resolve, reject) => {
+            setTimeout(() => reject(new Error('The claim signature took too long to prepare for the PDF.')), 5000);
+        });
 
         pdfContent.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
         pdfContent.style.position = 'fixed';
@@ -1349,14 +1395,14 @@
         document.body.appendChild(pdfContent);
 
         try {
-            await signatureReady;
+            await Promise.race([signatureReady, signatureTimeout]);
             await new Promise(resolve => requestAnimationFrame(resolve));
 
             return await html2pdf()
                 .set({
                     margin: 10,
                     image: { type: 'jpeg', quality: 0.98 },
-                    html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+                    html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, scrollX: 0, scrollY: 0, windowWidth: pdfContent.scrollWidth || pdfContent.offsetWidth },
                     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
                     pagebreak: { mode: ['css', 'legacy'] }
                 })
@@ -1528,8 +1574,9 @@
             );
         } catch (error) {
             console.error('Email/PDF Error:', error);
+            const detail = error && error.message ? ` ${error.message}` : '';
             statusMsg.className = 'status-msg error';
-            statusMsg.innerHTML = `<strong>Error:</strong> Failed to prepare the PDF or send the claim. Please check your EmailJS configuration.`;
+            statusMsg.innerHTML = `<strong>Error:</strong> Failed to prepare the PDF or send the claim.${escapeHtml(detail)} Please try again.`;
             submitBtn.disabled = false;
             submitBtn.textContent = 'Confirm & Submit Claim';
         }
